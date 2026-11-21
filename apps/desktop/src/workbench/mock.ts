@@ -7,6 +7,7 @@ import type { Snapshot } from "../protocol";
 import type { WorkbenchBackend } from "./backend";
 import type {
   AgentPreset,
+  FailureReport,
   LogEvent,
   PromptReport,
   PromptView,
@@ -171,6 +172,61 @@ export class MockWorkbench implements WorkbenchBackend {
       posted: [
         {
           label: `Issue #${number} on Roger-luo/gewu: Prompt \`${report.prompt_id}\``,
+          url: `https://github.com/Roger-luo/gewu/issues/${number}`,
+          feedback_ids: [],
+        },
+      ],
+      rehearsed: true,
+    };
+  }
+
+  /** Failure reports sent; nothing leaves the mock. */
+  failureReports: FailureReport[] = [];
+
+  /** Drafts like Gewu does for a repository it cannot confirm is public: unnamed, status and errors only. */
+  async failureReport(taskId: string): Promise<FailureReport> {
+    const task = this.task(taskId);
+    if (task.view.status !== "failed") {
+      throw new BackendError("only a failed review can be reported");
+    }
+    const lines = task.log
+      .filter((event) => event.kind === "status" || event.kind === "error" || event.kind === "denied")
+      .map((event) => `[${event.kind}] ${event.text}`);
+    const message = task.view.message ?? "The review failed without a message.";
+    const body = [
+      "A review failed in Gewu 0.1.0 on macos (aarch64). The reviewer read this report in the app before sending it.",
+      "",
+      "- **Repository:** not named",
+      `- **Agent:** ${task.view.agent_label} (\`${task.view.agent.preset_id}\`)`,
+      `- **Stage:** \`${task.view.stage ?? "investigate"}\``,
+      "",
+      "The repository is private, or Gewu could not confirm it is public, so its name, the review's title, and what the agent read and wrote are left out. Status and error lines remain.",
+      "",
+      "### Error",
+      "",
+      `> ${message}`,
+      "",
+      `### Last ${lines.length} log events`,
+      "",
+      "```text",
+      ...lines,
+      "```",
+      "",
+    ].join("\n");
+    return { repository: "Roger-luo/gewu", title: `Failed review: ${message.slice(0, 60)}`, body, public: false };
+  }
+
+  async sendFailureReport(taskId: string, report: FailureReport): Promise<Receipt> {
+    const drafted = await this.failureReport(taskId);
+    if (drafted.body !== report.body || drafted.title !== report.title) {
+      throw new BackendError("the report changed since you read it; read it again before sending");
+    }
+    this.failureReports.push(structuredClone(report));
+    const number = 950 + this.failureReports.length;
+    return {
+      posted: [
+        {
+          label: `Issue #${number} on Roger-luo/gewu: ${report.title}`,
           url: `https://github.com/Roger-luo/gewu/issues/${number}`,
           feedback_ids: [],
         },

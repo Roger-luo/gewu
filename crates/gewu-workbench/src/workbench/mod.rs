@@ -3,9 +3,11 @@
 
 mod actions;
 mod contributors;
+mod failure;
 mod publication;
 mod start_again;
 
+pub use failure::FailureReport;
 pub use publication::Publication;
 
 use std::{

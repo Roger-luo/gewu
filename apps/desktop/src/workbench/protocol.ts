@@ -178,6 +178,17 @@ export interface PromptView {
   additions: { backend: string; text: string }[];
 }
 
+/** The issue a failed review would file on Gewu, exactly as it would be sent. */
+export interface FailureReport {
+  /** Where it is filed: Gewu's repository. */
+  repository: string;
+  title: string;
+  /** Markdown. */
+  body: string;
+  /** GitHub says the reviewed repository is public, so the report names it and carries the agent's output. */
+  public: boolean;
+}
+
 /** What a reader saw wrong in one prompt, filed as an issue on Gewu. */
 export interface PromptReport {
   prompt_id: string;

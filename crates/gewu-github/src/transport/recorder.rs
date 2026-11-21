@@ -20,6 +20,8 @@ struct RecorderState {
     login: Option<String>,
     calls: Vec<(String, String, Option<Value>)>,
     refuse: Option<String>,
+    /// `owner/name` of repositories that answer as private.
+    private: Vec<String>,
 }
 
 impl Recorder {
@@ -34,6 +36,12 @@ impl Recorder {
     /// Makes the next call to `path` fail, as GitHub refusing it would.
     pub fn refuse(&self, path: &str) {
         self.lock().refuse = Some(path.to_string());
+    }
+
+    /// Makes `repository` (`owner/name`) answer as private; every other
+    /// repository is public.
+    pub fn make_private(&self, repository: &str) {
+        self.lock().private.push(repository.to_string());
     }
 
     /// The login [`Recorder::sign_in`] signs in as.
@@ -115,6 +123,10 @@ impl Transport for Recorder {
                 "name": null,
                 "avatar_url": avatar(&login),
                 "html_url": format!("https://github.com/{login}"),
+            }),
+            ("GET", path) if path == format!("/repos/{repository}") => json!({
+                "full_name": repository,
+                "private": state.private.contains(&repository),
             }),
             ("GET", path) if path.contains("/contributors") => json!([
                 { "login": login, "avatar_url": avatar(&login), "type": "User" },

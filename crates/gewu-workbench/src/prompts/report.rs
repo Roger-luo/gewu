@@ -79,7 +79,7 @@ impl PromptReport {
 }
 
 /// The report's first line, cut at a word to fit a title.
-fn headline(words: &str) -> String {
+pub(crate) fn headline(words: &str) -> String {
     let line = words.lines().next().unwrap_or_default().trim();
     if line.chars().count() <= TITLE_WORDS {
         return line.to_owned();

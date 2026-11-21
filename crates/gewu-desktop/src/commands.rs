@@ -3,9 +3,9 @@
 
 use gewu_app::{Action, Snapshot};
 use gewu_workbench::{
-    Account, Contributor, GitHub, GitHubError, GitHubSettings, Preferences, PromptReport,
-    PromptView, Publication, Receipt, RepositoryRefs, SignInMethod, SignInPoll, SignInStart,
-    TaskLog, WorkbenchAction, WorkbenchSnapshot,
+    Account, Contributor, FailureReport, GitHub, GitHubError, GitHubSettings, Preferences,
+    PromptReport, PromptView, Publication, Receipt, RepositoryRefs, SignInMethod, SignInPoll,
+    SignInStart, TaskLog, WorkbenchAction, WorkbenchSnapshot,
 };
 use tauri::State;
 
@@ -181,6 +181,33 @@ pub fn report_prompt(github: State<'_, GitHub>, report: PromptReport) -> Reply<R
     }
     text(github.with_transport(|transport| report.send(transport)))?
         .map_err(|error| error.to_string())
+}
+
+/// The issue a failed review would file on Gewu's repository. Drafting it
+/// sends nothing.
+#[tauri::command(async)]
+pub fn failure_report(
+    state: State<'_, AppState>,
+    github: State<'_, GitHub>,
+    task_id: String,
+) -> Reply<FailureReport> {
+    text(state.workbench()?.failure_report(&task_id, &github))
+}
+
+/// Files the failure report the reviewer read; the UI calls this only after
+/// they confirm it.
+#[tauri::command(async)]
+pub fn send_failure_report(
+    state: State<'_, AppState>,
+    github: State<'_, GitHub>,
+    task_id: String,
+    report: FailureReport,
+) -> Reply<Receipt> {
+    text(
+        state
+            .workbench()?
+            .send_failure_report(&task_id, &report, &github),
+    )
 }
 
 #[tauri::command]

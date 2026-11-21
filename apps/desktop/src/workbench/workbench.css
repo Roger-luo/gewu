@@ -973,6 +973,28 @@
   }
 }
 
+.dialog.failure-report {
+  width: min(720px, 100%);
+}
+
+.failure-report-title {
+  font-weight: 600;
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+.failure-report-body {
+  max-height: 50vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
 .prompt-report {
   margin-top: var(--space-4);
   border-top: 1px solid var(--border);

@@ -133,7 +133,17 @@ created ──▶ generating ──▶ awaiting_reviewer ──(continue)──�
   agent level with the reviewer, and tasks started before the setting existed
   keep the one batch they had (`HarnessState::write_ahead`).
 - `complete`: the walkthrough is complete.
-- `failed`: `message` says why and what to try.
+- `failed`: `message` says why and what to try. "Report this failure…" drafts
+  a public issue on `Roger-luo/gewu` (`Workbench::failure_report`; HTTP `GET
+  /api/tasks/<id>/failure-report`, IPC `failure_report`) and shows it whole;
+  Send files exactly what was shown (`send_failure_report`, refused if the
+  draft changed since). It carries the Gewu version, OS, preset (never a custom
+  command), stage, error, harness `state.json`, and the last 40 log events,
+  with paths under the home directory written as `~`. Only a repository GitHub
+  reports as public is named with its source and the agent's tool calls and
+  output; otherwise, including signed out, those are left out and only status,
+  error, and refused lines remain. Nothing is sent without the reviewer
+  pressing Send: Gewu has no background telemetry.
 - `cancelled`: stopped by the reviewer; `continue_task` resumes.
 
 A review can be opened in every state where a validated partial spec exists,

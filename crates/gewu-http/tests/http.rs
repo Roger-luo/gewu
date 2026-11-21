@@ -218,6 +218,11 @@ fn the_sandbox_github_signs_in_without_contacting_github() {
 
     let (status, _, body) = http_get(&server.addr, "/api/tasks/missing/publication");
     assert_eq!(status, 404, "{body}");
+    let (status, _, body) = http_get(&server.addr, "/api/tasks/missing/failure-report");
+    assert_eq!(status, 404, "{body}");
+    let report = r#"{"repository":"Roger-luo/gewu","title":"t","body":"b","public":false}"#;
+    let (status, _, body) = http_post(&server.addr, "/api/tasks/missing/failure-report", report);
+    assert_eq!(status, 404, "{body}");
 }
 
 #[test]

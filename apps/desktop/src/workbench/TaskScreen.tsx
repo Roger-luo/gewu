@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AgentLog } from "./AgentLog";
 import type { WorkbenchBackend } from "./backend";
 import { Dialog } from "./Dialog";
+import { FailureReportDialog } from "./FailureReportDialog";
 import {
   canContinue,
   continueHeld,
@@ -37,6 +38,7 @@ export function TaskScreen({
 }) {
   const [confirming, setConfirming] = useState(false);
   const [restarting, setRestarting] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const progress = progressLabel(task);
   const stage = task.status === "generating" ? stageLabel(task.stage) : null;
   const failed = task.status === "failed";
@@ -132,6 +134,11 @@ export function TaskScreen({
             Cancel
           </button>
         )}
+        {failed && (
+          <button type="button" className="btn" onClick={() => setReporting(true)}>
+            Report this failure…
+          </button>
+        )}
         <button type="button" className="btn danger" onClick={() => setConfirming(true)}>
           Delete…
         </button>
@@ -166,6 +173,10 @@ export function TaskScreen({
       </dl>
 
       <AgentLog key={task.id} backend={backend} task={task} />
+
+      {reporting && (
+        <FailureReportDialog backend={backend} taskId={task.id} onClose={() => setReporting(false)} />
+      )}
 
       {restarting && (
         <Dialog title="Start this review again?" onClose={() => setRestarting(false)}>

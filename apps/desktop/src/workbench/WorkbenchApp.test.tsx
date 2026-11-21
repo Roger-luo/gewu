@@ -121,6 +121,29 @@ describe("workbench", () => {
     expect(gemini).toHaveAccessibleDescription(/not found on PATH/);
   });
 
+  it("reports a failed review to Gewu only after showing what is sent", async () => {
+    const user = userEvent.setup();
+    const backend = MockWorkbench.seeded(0);
+    renderWorkbench(backend);
+    await waitForReady();
+    await user.click(screen.getByRole("button", { name: "Uncommitted changes against HEAD" }));
+    await user.click(screen.getByRole("button", { name: "Report this failure…" }));
+    const dialog = screen.getByRole("dialog", { name: "Report this failure to Gewu" });
+    const body = await within(dialog).findByLabelText("Report");
+    expect(body).toHaveTextContent(/It was refused: `git stash`/);
+    expect(body).toHaveTextContent(/Repository:\*\* not named/);
+    expect(dialog).toHaveTextContent(/public issue on Roger-luo\/gewu/);
+    expect(dialog).toHaveTextContent(/name, the review's title, and the agent's output are left out/);
+    expect(backend.failureReports).toHaveLength(0);
+
+    await user.click(within(dialog).getByRole("button", { name: "Send report" }));
+    expect(await within(dialog).findByRole("link", { name: /Issue #951 on Roger-luo\/gewu/ })).toBeInTheDocument();
+    expect(backend.failureReports).toHaveLength(1);
+    expect(backend.failureReports[0].body).toBe(body.textContent);
+    await user.click(within(dialog).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("deletes a review after confirmation", async () => {
     const user = userEvent.setup();
     renderWorkbench(MockWorkbench.seeded(0));

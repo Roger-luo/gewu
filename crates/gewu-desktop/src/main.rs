@@ -38,6 +38,8 @@ fn main() {
             commands::publication,
             commands::publish,
             commands::contributors,
+            commands::failure_report,
+            commands::send_failure_report,
             commands::github_account,
             commands::github_sign_in,
             commands::github_sign_in_start,

@@ -16,6 +16,7 @@ import type {
 import type { Action, Snapshot } from "../protocol";
 import type { Publication, Receipt } from "../publication";
 import type {
+  FailureReport,
   PromptReport,
   PromptView,
   RepositoryRefs,
@@ -34,6 +35,10 @@ export interface WorkbenchBackend {
   /** Files a public issue on Gewu about a prompt; call only after the reader confirms. */
   reportPrompt(report: PromptReport): Promise<Receipt>;
   log(taskId: string, after: number): Promise<TaskLog>;
+  /** The issue a failed task would file on Gewu; drafting it sends nothing. */
+  failureReport(taskId: string): Promise<FailureReport>;
+  /** Files the report the reviewer read; call only after they confirm it. */
+  sendFailureReport(taskId: string, report: FailureReport): Promise<Receipt>;
   /** The review of one task, as the review screens consume it. */
   review(taskId: string): Backend;
   /** The GitHub account publishing posts as. */
@@ -74,6 +79,14 @@ export class HttpWorkbench implements WorkbenchBackend {
 
   log(taskId: string, after: number) {
     return request<TaskLog>(`/api/tasks/${path(taskId)}/log?after=${after}`);
+  }
+
+  failureReport(taskId: string) {
+    return request<FailureReport>(`/api/tasks/${path(taskId)}/failure-report`);
+  }
+
+  sendFailureReport(taskId: string, report: FailureReport) {
+    return request<Receipt>(`/api/tasks/${path(taskId)}/failure-report`, report);
   }
 
   review(taskId: string): Backend {
@@ -145,6 +158,14 @@ export class TauriWorkbench implements WorkbenchBackend {
 
   log(taskId: string, after: number) {
     return command<TaskLog>("task_log", { taskId, after });
+  }
+
+  failureReport(taskId: string) {
+    return command<FailureReport>("failure_report", { taskId });
+  }
+
+  sendFailureReport(taskId: string, report: FailureReport) {
+    return command<Receipt>("send_failure_report", { taskId, report });
   }
 
   review(taskId: string): Backend {

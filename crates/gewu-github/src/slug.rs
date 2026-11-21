@@ -1,5 +1,7 @@
 use std::fmt;
 
+use crate::Transport;
+
 /// `owner/name` of a repository on github.com.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Slug {
@@ -40,6 +42,15 @@ impl Slug {
             name: name.to_string(),
         })
     }
+
+    /// GitHub answers that anyone may read it. Signed out, refused, or
+    /// unanswered reads as not public, so a caller errs on keeping it private.
+    #[must_use]
+    pub fn is_public(&self, transport: &dyn Transport) -> bool {
+        transport
+            .call("GET", &format!("/repos/{self}"), None)
+            .is_ok_and(|reply| reply["private"] == false)
+    }
 }
 
 impl fmt::Display for Slug {
@@ -51,6 +62,7 @@ impl fmt::Display for Slug {
 #[cfg(test)]
 mod tests {
     use super::Slug;
+    use crate::Recorder;
 
     #[test]
     fn reads_the_remote_forms_git_prints() {
@@ -70,6 +82,18 @@ mod tests {
         assert!(Slug::from_remote_url("https://gitlab.com/a/b.git").is_none());
         assert!(Slug::from_remote_url("/srv/git/project").is_none());
         assert!(Slug::from_remote_url("https://github.com/only-owner").is_none());
+    }
+
+    #[test]
+    fn only_a_repository_github_calls_public_is_public() {
+        let slug = Slug::parse("acme/demo").expect("slug");
+        assert!(!slug.is_public(&Recorder::default()), "signed out");
+        let github = Recorder::signed_in("ada");
+        assert!(slug.is_public(&github));
+        github.make_private("acme/demo");
+        assert!(!slug.is_public(&github));
+        github.refuse("/repos/acme/other");
+        assert!(!Slug::parse("acme/other").expect("slug").is_public(&github));
     }
 
     #[test]

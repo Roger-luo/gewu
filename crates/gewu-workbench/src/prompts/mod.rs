@@ -6,6 +6,7 @@ mod report;
 use gewu_prompts::Prompt;
 
 pub use report::PromptReport;
+pub(crate) use report::headline;
 use serde::{Deserialize, Serialize};
 
 /// One prompt as the reviewer inspects it.

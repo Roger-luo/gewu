@@ -33,4 +33,4 @@ pub use protocol::{
     WorkbenchAction, WorkbenchSnapshot,
 };
 pub use settings::{MAX_PROOFREAD_ROUNDS, Settings, SettingsView};
-pub use workbench::{Publication, Workbench};
+pub use workbench::{FailureReport, Publication, Workbench};

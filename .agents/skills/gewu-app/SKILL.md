@@ -185,6 +185,13 @@ gRPC `RESOURCE_EXHAUSTED` (quota or rate limit). The harness stays on the
 stage it was in, so Continue starts a fresh agent on that same stage. It is
 not a checkpoint failure and not evidence that Gemini was selected.
 
+A failure a user hit on their own machine reaches us only as the issue the
+failed task's "Report this failure…" files on `Roger-luo/gewu`
+(`crates/gewu-workbench/src/workbench/failure/`, `docs/workbench.md`). A
+report from a private repository omits the repository, the title, and the
+agent's output; ask that user for `~/.gewu/tasks/<id>/log.jsonl` if the
+status and error lines are not enough.
+
 `fixtures/agents/fake_acp_agent.py` is the ACP stand-in for workbench tests.
 A new stage the workbench stops on has to be handled there, or
 `an_acp_agent_writes_one_batch_per_reviewer_gate` fails. The proofread prompt

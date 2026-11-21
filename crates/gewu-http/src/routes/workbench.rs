@@ -1,7 +1,7 @@
 use gewu_app::Action;
 use gewu_workbench::{
-    GitHub, Preferences, PromptReport, PromptView, SignInMethod, Workbench, WorkbenchAction,
-    WorkbenchError,
+    FailureReport, GitHub, Preferences, PromptReport, PromptView, SignInMethod, Workbench,
+    WorkbenchAction, WorkbenchError,
 };
 use serde::{Deserialize, Serialize};
 use tiny_http::{Method, Request};
@@ -18,7 +18,8 @@ struct UseMethod {
     method: SignInMethod,
 }
 
-/// `/api/workbench`, `/api/repositories/<id>/refs`, `/api/prompts`, `/api/tasks/<id>/…`,
+/// `/api/workbench`, `/api/repositories/<id>/refs`, `/api/prompts`, `/api/tasks/<id>/…`
+/// (including `failure-report`: GET drafts it, POST sends the draft the reviewer read),
 /// and `/api/github/…`.
 pub(super) fn route(
     workbench: &Workbench,
@@ -53,6 +54,15 @@ pub(super) fn route(
             Err(reply) => reply,
         },
         (Method::Get, ["tasks", id, "publication"]) => answer(workbench.publication(id)),
+        (Method::Get, ["tasks", id, "failure-report"]) => {
+            answer(workbench.failure_report(id, github))
+        }
+        (Method::Post, ["tasks", id, "failure-report"]) => {
+            match Json::body::<FailureReport>(request) {
+                Ok(read) => answer(workbench.send_failure_report(id, &read, github)),
+                Err(reply) => reply,
+            }
+        }
         (Method::Post, ["tasks", id, "publish"]) => answer(
             github
                 .with_transport(|github| workbench.publish(id, github))
