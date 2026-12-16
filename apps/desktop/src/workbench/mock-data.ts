@@ -21,7 +21,7 @@ export const AGENTS: AgentPreset[] = [
     id: "codex",
     label: "Codex",
     kind: "acp",
-    command: "npx -y @zed-industries/codex-acp",
+    command: "npx -y @agentclientprotocol/codex-acp",
     available: true,
     detail: null,
   },
