@@ -77,7 +77,7 @@ are the task log, not a second schema.
 |---|---|---|
 | `none` | No agent (raw diff, file order) | No process. Writes the file-ordered fallback spec. |
 | `claude` | Claude Code | `npx -y @zed-industries/claude-code-acp` |
-| `codex` | Codex | `npx -y @zed-industries/codex-acp` |
+| `codex` | Codex | `npx -y @agentclientprotocol/codex-acp` |
 | `cursor` | Cursor Agent | `agent acp` |
 | `gemini` | Gemini CLI | `gemini --acp` |
 | `opencode` | OpenCode | `opencode acp` |

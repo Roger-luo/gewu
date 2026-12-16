@@ -38,7 +38,7 @@ pub const PRESETS: [Preset; 7] = [
         id: "codex",
         label: "Codex",
         kind: PresetKind::Acp,
-        command: &["npx", "-y", "@zed-industries/codex-acp"],
+        command: &["npx", "-y", "@agentclientprotocol/codex-acp"],
     },
     Preset {
         id: "cursor",
